@@ -1,10 +1,13 @@
-# Todo App – Step 1 (Mock API + Swagger)
+# Todo App – Step 2 (Real AWS SAM API)
 
-This is a simple React + Vite frontend that talks to a local mock API.
-The API is defined with an OpenAPI (Swagger) document and implemented
-via a small Express mock server.
+This is the same React + Vite frontend, but now it is intended to talk to
+a real AWS SAM-powered backend instead of the mock API.
 
-## Running the frontend
+## Running the frontend (locally against SAM)
+
+First, start the SAM API locally (see `../backend-sam/README.md`).
+
+Then:
 
 ```bash
 cd frontend
@@ -12,9 +15,10 @@ npm install
 npm run dev
 ```
 
-The app defaults to `VITE_API_BASE_URL=http://localhost:3001`.  
-You can override it by creating a `.env.local` file:
+Set the API base URL via environment variable (for local SAM it is typically `http://127.0.0.1:3000`):
+
+Create `.env.local`:
 
 ```bash
-VITE_API_BASE_URL=http://localhost:3001
+VITE_API_BASE_URL=http://127.0.0.1:3000
 ```

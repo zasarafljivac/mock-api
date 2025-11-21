@@ -1,26 +1,29 @@
-# Step 1 – React + Vite frontend with Swagger-based mock API
+# Step 2 – React + Vite frontend with real AWS SAM backend
 
 Folders:
 
-- `frontend` – React + Vite SPA
-- `mock-api` – Express mock API with Swagger (OpenAPI) docs
+- `frontend` – React + Vite SPA (same UI as step 1)
+- `backend-sam` – AWS SAM template + Lambda + DynamoDB
 
-## How to run
+## Quick start (local)
 
-Terminal 1 – mock API:
+1. **Start the SAM API locally**
 
-```bash
-cd mock-api
-npm install
-npm start
-```
+   ```bash
+   cd backend-sam
+   sam build
+   sam local start-api
+   ```
 
-Terminal 2 – frontend:
+   This listens on `http://127.0.0.1:3000` by default.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+2. **Start the frontend**
 
-Open the app at the URL printed by Vite (typically http://localhost:5173).
+   ```bash
+   cd frontend
+   npm install
+   echo "VITE_API_BASE_URL=http://127.0.0.1:3000" > .env.local
+   npm run dev
+   ```
+
+3. Open the app in your browser at the URL printed by Vite.

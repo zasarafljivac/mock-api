@@ -72,7 +72,7 @@ const App: React.FC = () => {
       <div className="card">
         <h1>Todo list</h1>
         <p className="subtitle">
-          Step 1 – React + Vite frontend talking to a Swagger-described mock API.
+          Step 2 – Same React + Vite frontend, now talking to a real AWS SAM API.
         </p>
 
         <form className="todo-form" onSubmit={handleAddTodo}>

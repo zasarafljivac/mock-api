@@ -1,0 +1,18 @@
+{
+  "name": "mock-api",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "sam:build": "cd backend-sam && sam build",
+    "sam:api": "cd backend-sam && sam local start-api",
+    "docs": "cd backend-sam/docs-server && npm start",
+    "frontend": "cd frontend && npm run dev",
+    "dev": "npm run sam:build && concurrently \"npm run sam:api\" \"npm run docs\" \"npm run frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "dependencies": {
+
+  }
+}
