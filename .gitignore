@@ -10,12 +10,6 @@ dist/
 .next/
 out/
 
-# React development
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
 # IDE and editor files
 .vscode/
 .idea/
