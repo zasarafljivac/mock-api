@@ -3,11 +3,12 @@ info:
   title: Todo API (SAM)
   version: 1.0.0
   description: Simple Todo API backed by AWS SAM, API Gateway, Lambda, and DynamoDB.
+
 servers:
+  - url: https://example.execute-api.region.amazonaws.com/Prod
+    description: Deployed API (replace with real URL when known)
   - url: http://127.0.0.1:3000
-    description: Local SAM API
-  - url: https://your-prod-api-url.execute-api.region.amazonaws.com/Prod
-    description: Deployed API (replace with real URL)
+    description: Local SAM API (sam local start-api)
 
 paths:
   /todos:
@@ -23,6 +24,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Todo'
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mock-api-todos/invocations"
+
     post:
       summary: Create a new todo
       operationId: createTodo
@@ -32,7 +38,8 @@ paths:
           application/json:
             schema:
               type: object
-              required: [title]
+              required:
+                - title
               properties:
                 title:
                   type: string
@@ -44,17 +51,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Todo'
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mock-api-todos/invocations"
+
+    options:
+      summary: CORS preflight for /todos
+      responses:
+        '200':
+          description: CORS preflight OK
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mock-api-todos/invocations"
 
   /todos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
     put:
       summary: Update a todo
       operationId: updateTodo
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
       requestBody:
         required: true
         content:
@@ -64,7 +85,7 @@ paths:
               properties:
                 title:
                   type: string
-                  example: "New title"
+                  example: "Updated title"
                 completed:
                   type: boolean
                   example: true
@@ -75,18 +96,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Todo'
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mock-api-todos/invocations"
+
     delete:
       summary: Delete a todo
       operationId: deleteTodo
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
       responses:
         '204':
           description: Todo deleted
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mock-api-todos/invocations"
+
+    options:
+      summary: CORS preflight for /todos/{id}
+      responses:
+        '200':
+          description: CORS preflight OK
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:mock-api-todos/invocations"
 
 components:
   schemas:
@@ -99,10 +133,10 @@ components:
       properties:
         id:
           type: string
-          example: "a9e0f8f4-3a76-4d0c-bc84-0c2c5d5d3f1b"
         title:
           type: string
-          example: "Buy milk"
         completed:
           type: boolean
-          example: false
+        createdAt:
+          type: string
+          format: date-time

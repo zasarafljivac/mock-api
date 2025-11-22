@@ -1,23 +1,18 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Simple Todo API using AWS SAM, API Gateway, Lambda, and DynamoDB
+Description: Todo API using AWS SAM, API Gateway, Lambda, and DynamoDB (API-first, DefinitionUri)
 
 Globals:
   Function:
     Runtime: nodejs22.x
     Timeout: 10
     MemorySize: 128
-  Api:
-    Cors:
-      AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
-      AllowHeaders: "'Content-Type'"
-      AllowOrigin: "'*'"
 
 Resources:
   TodosTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: mock-api-Todos
+      TableName: !Sub "${AWS::StackName}-Todos"
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: id
@@ -26,14 +21,10 @@ Resources:
         - AttributeName: id
           KeyType: HASH
 
-  TodosApi:
-    Type: AWS::Serverless::Api
-    Properties:
-      StageName: Prod
-
   TodosFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: mock-api-todos
       CodeUri: src/
       Handler: handlers/todos.handler
       Description: Lambda that implements the Todo REST API
@@ -43,33 +34,26 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref TodosTable
-      Events:
-        GetTodos:
-          Type: Api
-          Properties:
-            RestApiId: !Ref TodosApi
-            Path: /todos
-            Method: GET
-        CreateTodo:
-          Type: Api
-          Properties:
-            RestApiId: !Ref TodosApi
-            Path: /todos
-            Method: POST
-        UpdateTodo:
-          Type: Api
-          Properties:
-            RestApiId: !Ref TodosApi
-            Path: /todos/{id}
-            Method: PUT
-        DeleteTodo:
-          Type: Api
-          Properties:
-            RestApiId: !Ref TodosApi
-            Path: /todos/{id}
-            Method: DELETE
+
+  TodosApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      DefinitionUri: openapi.yaml
+
+  TodosFunctionPermissionForApi:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref TodosFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${TodosApi}/*/*/*
 
 Outputs:
   ApiUrl:
     Description: Base URL for the Todo API
     Value: !Sub "https://${TodosApi}.execute-api.${AWS::Region}.amazonaws.com/Prod"
+
+  TodosTableName:
+    Description: Name of the DynamoDB table for todos
+    Value: !Ref TodosTable

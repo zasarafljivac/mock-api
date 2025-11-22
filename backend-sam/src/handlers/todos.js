@@ -37,6 +37,18 @@ exports.handler = async (event) => {
   const path = event.resource
   const id = event.pathParameters && event.pathParameters.id
 
+  if (method === 'OPTIONS') {
+    return {
+      statusCode: 200,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Allow-Methods': 'OPTIONS,GET,POST,PUT,DELETE'
+      },
+      body: ''
+    }
+  }
+
   try {
     if (method === 'GET' && path === '/todos') {
       const data = await docClient.send(
